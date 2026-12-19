@@ -2,6 +2,7 @@ import 'dotenv/config';
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { parseEnvironment } from './config/env.js';
+import { MongoUsersRepository } from './repositories/users.js';
 
 const config = parseEnvironment(process.env);
 
@@ -11,6 +12,12 @@ async function start() {
     frontendOrigin: config.FRONTEND_ORIGIN,
     isReady: () => mongoose.connection.readyState === 1,
     logging: config.NODE_ENV !== 'test',
+    auth: {
+      users: new MongoUsersRepository(),
+      jwtSecret: config.JWT_SECRET,
+      csrfSecret: config.CSRF_SECRET,
+      production: config.NODE_ENV === 'production',
+    },
   });
   const server = app.listen(config.PORT, () =>
     console.log('ResolveOps API listening on port ' + config.PORT),

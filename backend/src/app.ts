@@ -5,11 +5,19 @@ import cookieParser from 'cookie-parser';
 import pino from 'pino';
 import { pinoHttp } from 'pino-http';
 import { errorHandler, notFound } from './middleware/errors.js';
+import { authRoutes } from './routes/auth.js';
+import type { UsersRepository } from './repositories/users.js';
 
 export interface AppOptions {
   frontendOrigin: string;
   isReady: () => boolean;
   logging?: boolean;
+  auth?: {
+    users: UsersRepository;
+    jwtSecret: string;
+    csrfSecret: string;
+    production: boolean;
+  };
 }
 
 export function createApp(options: AppOptions) {
@@ -54,6 +62,17 @@ export function createApp(options: AppOptions) {
       data: { status: ready ? 'ready' : 'unavailable' },
     });
   });
+  if (options.auth) {
+    const { users, jwtSecret, csrfSecret, production } = options.auth;
+    const { router } = authRoutes(
+      users,
+      jwtSecret,
+      csrfSecret,
+      options.frontendOrigin,
+      production,
+    );
+    app.use('/api/v1', router);
+  }
   app.use(notFound);
   app.use(errorHandler);
   return app;
