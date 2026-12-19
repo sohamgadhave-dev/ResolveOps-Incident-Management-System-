@@ -3,21 +3,25 @@ import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { parseEnvironment } from './config/env.js';
 import { MongoUsersRepository } from './repositories/users.js';
+import { IncidentRepository } from './repositories/incidents.js';
+import { IncidentService } from './services/incidents.js';
 
 const config = parseEnvironment(process.env);
 
 async function start() {
   await mongoose.connect(config.MONGODB_URI);
+  const users = new MongoUsersRepository();
   const app = createApp({
     frontendOrigin: config.FRONTEND_ORIGIN,
     isReady: () => mongoose.connection.readyState === 1,
     logging: config.NODE_ENV !== 'test',
     auth: {
-      users: new MongoUsersRepository(),
+      users,
       jwtSecret: config.JWT_SECRET,
       csrfSecret: config.CSRF_SECRET,
       production: config.NODE_ENV === 'production',
     },
+    incidents: new IncidentService(new IncidentRepository(), users),
   });
   const server = app.listen(config.PORT, () =>
     console.log('ResolveOps API listening on port ' + config.PORT),

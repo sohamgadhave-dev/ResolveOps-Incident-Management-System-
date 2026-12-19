@@ -7,11 +7,14 @@ import { pinoHttp } from 'pino-http';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { authRoutes } from './routes/auth.js';
 import type { UsersRepository } from './repositories/users.js';
+import { incidentRoutes } from './routes/incidents.js';
+import type { IncidentService } from './services/incidents.js';
 
 export interface AppOptions {
   frontendOrigin: string;
   isReady: () => boolean;
   logging?: boolean;
+  incidents?: IncidentService;
   auth?: {
     users: UsersRepository;
     jwtSecret: string;
@@ -64,7 +67,7 @@ export function createApp(options: AppOptions) {
   });
   if (options.auth) {
     const { users, jwtSecret, csrfSecret, production } = options.auth;
-    const { router } = authRoutes(
+    const { router, auth } = authRoutes(
       users,
       jwtSecret,
       csrfSecret,
@@ -72,6 +75,8 @@ export function createApp(options: AppOptions) {
       production,
     );
     app.use('/api/v1', router);
+    if (options.incidents)
+      app.use('/api/v1', incidentRoutes(options.incidents, auth));
   }
   app.use(notFound);
   app.use(errorHandler);
