@@ -5,12 +5,18 @@ import { parseEnvironment } from './config/env.js';
 import { MongoUsersRepository } from './repositories/users.js';
 import { IncidentRepository } from './repositories/incidents.js';
 import { IncidentService } from './services/incidents.js';
+import { CollaborationService } from './services/collaboration.js';
+import { AnalyticsService } from './services/analytics.js';
+import { SlaMonitor } from './jobs/sla.js';
 
 const config = parseEnvironment(process.env);
 
 async function start() {
   await mongoose.connect(config.MONGODB_URI);
   const users = new MongoUsersRepository();
+  const repo = new IncidentRepository();
+  const incidents = new IncidentService(repo, users);
+  const stopMonitor = new SlaMonitor(repo).start();
   const app = createApp({
     frontendOrigin: config.FRONTEND_ORIGIN,
     isReady: () => mongoose.connection.readyState === 1,
@@ -21,12 +27,15 @@ async function start() {
       csrfSecret: config.CSRF_SECRET,
       production: config.NODE_ENV === 'production',
     },
-    incidents: new IncidentService(new IncidentRepository(), users),
+    incidents,
+    collaboration: new CollaborationService(incidents, repo),
+    analytics: new AnalyticsService(),
   });
   const server = app.listen(config.PORT, () =>
     console.log('ResolveOps API listening on port ' + config.PORT),
   );
   const shutdown = () => {
+    stopMonitor();
     server.close(() => {
       void mongoose.disconnect().finally(() => process.exit(0));
     });

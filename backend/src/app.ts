@@ -9,12 +9,17 @@ import { authRoutes } from './routes/auth.js';
 import type { UsersRepository } from './repositories/users.js';
 import { incidentRoutes } from './routes/incidents.js';
 import type { IncidentService } from './services/incidents.js';
+import { collaborationRoutes } from './routes/collaboration.js';
+import type { CollaborationService } from './services/collaboration.js';
+import type { AnalyticsService } from './services/analytics.js';
 
 export interface AppOptions {
   frontendOrigin: string;
   isReady: () => boolean;
   logging?: boolean;
   incidents?: IncidentService;
+  collaboration?: CollaborationService;
+  analytics?: AnalyticsService;
   auth?: {
     users: UsersRepository;
     jwtSecret: string;
@@ -77,6 +82,11 @@ export function createApp(options: AppOptions) {
     app.use('/api/v1', router);
     if (options.incidents)
       app.use('/api/v1', incidentRoutes(options.incidents, auth));
+    if (options.collaboration && options.analytics)
+      app.use(
+        '/api/v1',
+        collaborationRoutes(options.collaboration, options.analytics, auth),
+      );
   }
   app.use(notFound);
   app.use(errorHandler);

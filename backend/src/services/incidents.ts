@@ -123,6 +123,18 @@ export class IncidentService {
         changes,
         session,
       );
+      if (!incident.slaBreachedAt && updated.slaBreachedAt) {
+        await this.repo.audit(
+          {
+            entityType: 'INCIDENT',
+            entityId: id,
+            actorId: 'SYSTEM',
+            action: 'SLA_BREACHED',
+            eventKey: 'sla:' + id,
+          },
+          session,
+        );
+      }
       await this.log(
         session,
         actor.id,
