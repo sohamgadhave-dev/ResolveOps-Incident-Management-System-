@@ -16,18 +16,18 @@ Centralize incident reporting, assignment, investigation and resolution for smal
 
 ## Permissions
 
-| Action | Reporter | Engineer | Administrator |
-| --- | --- | --- | --- |
-| Public registration | Reporter only | No | No |
-| Create incident | Yes | No | No |
-| View, comment, view activity | Own | Assigned | All |
-| Assign, change priority, manage users | No | No | Yes |
-| Start investigation, resolve | No | Assigned | No |
-| Close or reopen resolved incident | Own | No | Yes |
-| Run incident analysis | Own | Assigned | All |
-| Search approved knowledge, generate historical recommendations | No | Assigned incidents for recommendations | Yes |
-| Manage knowledge and system audit | No | No | Yes |
-| Dashboard | Own | Assigned | System-wide |
+| Action                                                         | Reporter      | Engineer                               | Administrator |
+| -------------------------------------------------------------- | ------------- | -------------------------------------- | ------------- |
+| Public registration                                            | Reporter only | No                                     | No            |
+| Create incident                                                | Yes           | No                                     | No            |
+| View, comment, view activity                                   | Own           | Assigned                               | All           |
+| Assign, change priority, manage users                          | No            | No                                     | Yes           |
+| Start investigation, resolve                                   | No            | Assigned                               | No            |
+| Close or reopen resolved incident                              | Own           | No                                     | Yes           |
+| Run incident analysis                                          | Own           | Assigned                               | All           |
+| Search approved knowledge, generate historical recommendations | No            | Assigned incidents for recommendations | Yes           |
+| Manage knowledge and system audit                              | No            | No                                     | Yes           |
+| Dashboard                                                      | Own           | Assigned                               | System-wide   |
 
 ## Business rules
 
