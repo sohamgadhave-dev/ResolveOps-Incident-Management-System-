@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint backend/src backend/tests frontend/src frontend/vite.config.ts",
+    "lint": "eslint backend/src backend/tests backend/scripts frontend/src frontend/tests frontend/vite.config.ts frontend/vitest.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
