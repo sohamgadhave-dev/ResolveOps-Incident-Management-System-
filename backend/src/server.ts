@@ -8,6 +8,8 @@ import { IncidentService } from './services/incidents.js';
 import { CollaborationService } from './services/collaboration.js';
 import { AnalyticsService } from './services/analytics.js';
 import { SlaMonitor } from './jobs/sla.js';
+import { AiService } from './services/ai.js';
+import { GeminiProvider } from './integrations/ai.js';
 
 const config = parseEnvironment(process.env);
 
@@ -30,6 +32,16 @@ async function start() {
     incidents,
     collaboration: new CollaborationService(incidents, repo),
     analytics: new AnalyticsService(),
+    ai: new AiService(
+      new GeminiProvider(
+        config.GEMINI_API_KEY,
+        config.GEMINI_MODEL,
+        config.EMBEDDING_MODEL,
+        config.EMBEDDING_DIMENSIONS,
+      ),
+      incidents,
+      repo,
+    ),
   });
   const server = app.listen(config.PORT, () =>
     console.log('ResolveOps API listening on port ' + config.PORT),

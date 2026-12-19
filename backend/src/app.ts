@@ -12,6 +12,8 @@ import type { IncidentService } from './services/incidents.js';
 import { collaborationRoutes } from './routes/collaboration.js';
 import type { CollaborationService } from './services/collaboration.js';
 import type { AnalyticsService } from './services/analytics.js';
+import { aiRoutes } from './routes/ai.js';
+import type { AiService } from './services/ai.js';
 
 export interface AppOptions {
   frontendOrigin: string;
@@ -20,6 +22,7 @@ export interface AppOptions {
   incidents?: IncidentService;
   collaboration?: CollaborationService;
   analytics?: AnalyticsService;
+  ai?: AiService;
   auth?: {
     users: UsersRepository;
     jwtSecret: string;
@@ -81,7 +84,8 @@ export function createApp(options: AppOptions) {
     );
     app.use('/api/v1', router);
     if (options.incidents)
-      app.use('/api/v1', incidentRoutes(options.incidents, auth));
+      app.use('/api/v1', incidentRoutes(options.incidents, auth, options.ai));
+    if (options.ai) app.use('/api/v1', aiRoutes(options.ai, auth));
     if (options.collaboration && options.analytics)
       app.use(
         '/api/v1',
