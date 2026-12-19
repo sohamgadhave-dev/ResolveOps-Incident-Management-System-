@@ -1,0 +1,33 @@
+import 'dotenv/config';
+import mongoose from 'mongoose';
+import { createApp } from './app.js';
+import { parseEnvironment } from './config/env.js';
+
+const config = parseEnvironment(process.env);
+
+async function start() {
+  await mongoose.connect(config.MONGODB_URI);
+  const app = createApp({
+    frontendOrigin: config.FRONTEND_ORIGIN,
+    isReady: () => mongoose.connection.readyState === 1,
+    logging: config.NODE_ENV !== 'test',
+  });
+  const server = app.listen(config.PORT, () =>
+    console.log('ResolveOps API listening on port ' + config.PORT),
+  );
+  const shutdown = () => {
+    server.close(() => {
+      void mongoose.disconnect().finally(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(1), 10000).unref();
+  };
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
+}
+
+start().catch(() => {
+  console.error(
+    'Unable to start the API. Check the environment and database connection.',
+  );
+  process.exitCode = 1;
+});
