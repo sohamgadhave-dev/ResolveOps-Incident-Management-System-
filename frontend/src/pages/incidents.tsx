@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -52,20 +52,28 @@ export function IncidentsPage() {
     status: '',
     sort: 'newest',
   });
-  const [applied, setApplied] = useState(filters);
+  const [search, setSearch] = useState(filters.search);
   const [page, setPage] = useState(1);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setSearch(filters.search), 300);
+    return () => window.clearTimeout(timeout);
+  }, [filters.search]);
   const params = new URLSearchParams({
     page: String(page),
     limit: '20',
-    ...Object.fromEntries(Object.entries(applied).filter(([, v]) => v)),
+    ...Object.fromEntries(
+      Object.entries({ ...filters, search }).filter(([, v]) => v),
+    ),
   });
   const query = useQuery({
     queryKey: ['incidents', params.toString()],
     queryFn: () => api<Page<Incident>>('/incidents?' + params),
   });
-  function apply(e: FormEvent) {
-    e.preventDefault();
-    setApplied(filters);
+  function updateFilter<K extends keyof typeof filters>(
+    key: K,
+    value: (typeof filters)[K],
+  ) {
+    setFilters((current) => ({ ...current, [key]: value }));
     setPage(1);
   }
   return (
@@ -85,16 +93,14 @@ export function IncidentsPage() {
         }
       />
       <section className="panel">
-        <form className="filter-bar" onSubmit={apply}>
+        <div className="filter-bar">
           <div className="search-field">
             <Search size={17} />
             <input
               aria-label="Search incidents"
               placeholder="Search ID or title"
               value={filters.search}
-              onChange={(e) =>
-                setFilters({ ...filters, search: e.target.value })
-              }
+              onChange={(e) => updateFilter('search', e.target.value)}
             />
           </div>
           {(
@@ -108,9 +114,7 @@ export function IncidentsPage() {
               key={key}
               aria-label={'Filter by ' + key}
               value={filters[key]}
-              onChange={(e) =>
-                setFilters({ ...filters, [key]: e.target.value })
-              }
+              onChange={(e) => updateFilter(key, e.target.value)}
             >
               <option value="">
                 All {key === 'category' ? 'categories' : key + 's'}
@@ -125,16 +129,13 @@ export function IncidentsPage() {
           <select
             aria-label="Sort incidents"
             value={filters.sort}
-            onChange={(e) => setFilters({ ...filters, sort: e.target.value })}
+            onChange={(e) => updateFilter('sort', e.target.value)}
           >
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="priority">Priority</option>
           </select>
-          <Button type="submit" variant="secondary">
-            Apply
-          </Button>
-        </form>
+        </div>
         {query.isLoading ? (
           <Loading />
         ) : query.error ? (
