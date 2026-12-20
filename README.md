@@ -210,7 +210,7 @@ Keep `TEST_MONGODB_URI` pointed at a local test server. Do not point it to devel
 - [Development log](docs/development-log.md)
 - [Code0 experience](docs/code0-experience.md)
 
-The live Render application is the demonstration link for this submission. No screenshots are included. Code0 activity records are still pending and no Code0 usage is claimed in this repository.
+The live Render application is the demonstration link for this submission. No screenshots are included. Three genuine Code0 read-only reviews are recorded in [docs/code0-experience.md](docs/code0-experience.md). Their suggested manual checks and the student's independent verification are still pending.
 
 ## Known limitations
 
@@ -218,7 +218,7 @@ The live Render application is the demonstration link for this submission. No sc
 - Vector Search requires Atlas configuration and a compatible index. The workspace has not been checked against live Atlas.
 - Gemini and vector workflows have not been verified against live paid services.
 - The live Render service reported healthy in its deployment logs. Live Gemini and Atlas Vector Search behavior still requires separate verification.
-- Code0 activities and student-confirmed independent verification remain outstanding.
+- Code0 review activities are documented; the student still needs to review the records and independently run the suggested manual checks.
 - GitHub public visibility should be confirmed in the repository settings before submission.
 
 ## Future work
