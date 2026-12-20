@@ -147,6 +147,8 @@ To create one administrator independently, set `ADMIN_NAME`, `ADMIN_EMAIL` and `
 
 To reset the password for an existing administrator, set `ADMIN_EMAIL` to that administrator's exact email and `ADMIN_PASSWORD` to the new password in `backend/.env`, then run `npm --prefix backend run reset:admin-password`. This only updates an existing account with the `ADMIN` role and does not create a user.
 
+To identify administrator email addresses in the configured database, run `npm --prefix backend run list:admins`.
+
 ## AI and vector search
 
 Set `GEMINI_API_KEY` in the backend environment. The backend retains all provider credentials. Automated tests use no paid AI requests.
