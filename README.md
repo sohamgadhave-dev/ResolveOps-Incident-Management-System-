@@ -2,6 +2,10 @@
 
 A role-based incident management system for technical teams. ResolveOps centralizes incident reports, ownership, SLA tracking, activity history and AI-assisted troubleshooting.
 
+**Live demonstration:** [ResolveOps AI on Render](https://resolveops-incident-management-system.onrender.com)
+
+**Source repository:** [GitHub](https://github.com/sohamgadhave-dev/ResolveOps-Incident-Management-System-)
+
 > **Assessment project.** Demo incidents are synthetic. Recommendations are advisory and require engineer verification. Live Gemini and Atlas verification depends on configured services.
 
 ## Problem and approach
@@ -206,17 +210,17 @@ Keep `TEST_MONGODB_URI` pointed at a local test server. Do not point it to devel
 - [Development log](docs/development-log.md)
 - [Code0 experience](docs/code0-experience.md)
 
-Screenshots are pending. No screenshot has been supplied or verified. Actual Code0 activity records are pending; no Code0 usage is claimed in this repository.
+The live Render application is the demonstration link for this submission. No screenshots are included. Code0 activity records are still pending and no Code0 usage is claimed in this repository.
 
 ## Known limitations
 
 - The SLA scheduler is in-process and is not coordinated across multiple backend instances.
 - Vector Search requires Atlas configuration and a compatible index. The workspace has not been checked against live Atlas.
 - Gemini and vector workflows have not been verified against live paid services.
-- HTML browser verification and screenshots were not completed because the local browser origin was denied by its permission gate.
+- The live Render service reported healthy in its deployment logs. Live Gemini and Atlas Vector Search behavior still requires separate verification.
 - Code0 activities and student-confirmed independent verification remain outstanding.
-- Deployment and public repository visibility have not been independently verified.
+- GitHub public visibility should be confirmed in the repository settings before submission.
 
 ## Future work
 
-Live provider verification, final visual review and screenshots, deployment when configured, broader integration coverage and verified Code0 assessment records.
+Live provider verification, optional screenshots, broader integration coverage and verified Code0 assessment records.
