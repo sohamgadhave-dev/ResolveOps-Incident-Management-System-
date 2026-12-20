@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: resolveops-incident-management
+    runtime: node
+    plan: free
+    buildCommand: npm ci --prefix backend && npm ci --prefix frontend && npm --prefix frontend run build && npm --prefix backend run build
+    startCommand: npm --prefix backend run start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        fromService:
+          name: resolveops-incident-management
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: GEMINI_API_KEY
+        sync: false

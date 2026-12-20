@@ -131,6 +131,10 @@ npm --prefix frontend run dev
 
 The backend serves `http://localhost:5000/api/v1/health`. Vite serves the frontend at `http://localhost:5173` and proxies `/api` requests to the backend when `VITE_API_BASE_URL` is blank. Alternatively set the frontend example URL to `http://localhost:5000/api/v1`. The backend CORS origin must match the browser origin.
 
+## Deploy on Render
+
+The root `render.yaml` defines one Render web service. It builds the React frontend and Express backend, then serves both from the same origin. In Render, choose **New → Blueprint**, connect this repository on `main`, and deploy the Blueprint. Enter the MongoDB Atlas connection string and Gemini API key in Render when prompted. Render generates the JWT and CSRF secrets. The health check is `/api/v1/health`. Keep production credentials in Render environment settings and out of Git.
+
 ## Demo data
 
 The safe demo seed refuses to run in production and requires explicit opt-in. Use a dedicated development database.

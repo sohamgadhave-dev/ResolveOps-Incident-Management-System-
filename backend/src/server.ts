@@ -15,12 +15,14 @@ const config = parseEnvironment(process.env);
 
 async function start() {
   await mongoose.connect(config.MONGODB_URI);
+  const frontendOrigin =
+    process.env.RENDER_EXTERNAL_URL ?? config.FRONTEND_ORIGIN;
   const users = new MongoUsersRepository();
   const repo = new IncidentRepository();
   const incidents = new IncidentService(repo, users);
   const stopMonitor = new SlaMonitor(repo).start();
   const app = createApp({
-    frontendOrigin: config.FRONTEND_ORIGIN,
+    frontendOrigin,
     isReady: () => mongoose.connection.readyState === 1,
     logging: config.NODE_ENV !== 'test',
     auth: {

@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -93,6 +94,14 @@ export function createApp(options: AppOptions) {
         '/api/v1',
         collaborationRoutes(options.collaboration, options.analytics, auth),
       );
+  }
+  if (process.env.NODE_ENV === 'production') {
+    const frontendDist = path.resolve(process.cwd(), '../frontend/dist');
+    app.use(express.static(frontendDist));
+    app.get('/{*splat}', (req, res, next) => {
+      if (req.path.startsWith('/api/')) return next();
+      return res.sendFile(path.join(frontendDist, 'index.html'));
+    });
   }
   app.use(notFound);
   app.use(errorHandler);
