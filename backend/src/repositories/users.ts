@@ -54,7 +54,7 @@ export class MongoUsersRepository implements UsersRepository {
         $set: fields,
         ...(incrementVersion ? { $inc: { tokenVersion: 1 } } : {}),
       },
-      { new: true, runValidators: true },
+      { returnDocument: 'after', runValidators: true },
     ).select('+passwordHash');
     return doc ? mapUser(doc) : null;
   }

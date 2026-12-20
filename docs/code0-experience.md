@@ -1,6 +1,6 @@
 # Code0 experience
 
-The assessment requires three to five genuine Code0 activities. No activity has yet been verified for this log.
+The assessment requires three to five genuine Code0 activities. **No Code0 activity has yet been verified or recorded.** This document intentionally contains no invented prompts, screenshots, suggestions or results.
 
 Possible activities include architecture planning, API implementation, schema review, automated testing and debugging. Record only actual Code0 interactions.
 

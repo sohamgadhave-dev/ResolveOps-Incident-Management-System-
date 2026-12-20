@@ -13,7 +13,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed:admin": "tsx scripts/seed-admin.ts",
-    "setup:vector-indexes": "tsx scripts/create-vector-indexes.ts"
+    "setup:vector-indexes": "tsx scripts/create-vector-indexes.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "test:integration": "tsx scripts/check-test-database.ts && vitest run tests/workflow.integration.test.ts"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",

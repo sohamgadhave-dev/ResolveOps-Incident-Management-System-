@@ -13,6 +13,7 @@ import type { Actor } from '../domain/incident.js';
 import type { IncidentData } from '../models/incident.js';
 import {
   analysisSchema,
+  filterBySimilarity,
   recommendationSchema,
   sanitize,
   type AiProvider,
@@ -65,7 +66,7 @@ export class AiService {
         ],
       },
       { $set: { aiAnalysisStatus: 'PROCESSING' }, $inc: { version: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     );
     if (!claimed)
       throw new AppError(409, 'AI_PROCESSING', 'Analysis is already running');
@@ -164,7 +165,7 @@ export class AiService {
           approvalStatus: 'PENDING',
         },
       },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     );
     if (entry.indexingStatus !== 'READY')
       await this.indexKnowledge(entry.id as string);
@@ -243,12 +244,10 @@ export class AiService {
         'Vector search is unavailable',
       );
     }
-    const sources = matches
-      .filter((m) => m.score >= this.threshold)
-      .map((m) => ({
-        id: String(m._id),
-        content: sanitize(m.sanitizedContent),
-      }));
+    const sources = filterBySimilarity(matches, this.threshold).map((m) => ({
+      id: String(m._id),
+      content: sanitize(m.sanitizedContent),
+    }));
     // Recheck current approval because vector indexes can lag behind writes.
     const approved = await KnowledgeModel.find({
       _id: { $in: sources.map((s) => s.id) },
@@ -327,7 +326,7 @@ export class AiService {
       if (matches.length)
         return {
           mode: 'semantic',
-          items: matches.filter((m) => m.score >= this.threshold),
+          items: filterBySimilarity(matches, this.threshold),
         };
     } catch {
       /* Use the explicitly labeled, authorized keyword fallback. */

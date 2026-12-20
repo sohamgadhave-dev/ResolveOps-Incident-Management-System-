@@ -1,10 +1,13 @@
 import 'dotenv/config';
 import mongoose from 'mongoose';
 import { parseEnvironment } from '../src/config/env.js';
+import { IncidentModel } from '../src/models/incident.js';
+import { KnowledgeModel } from '../src/models/knowledge.js';
 
 const config = parseEnvironment(process.env);
 try {
   await mongoose.connect(config.MONGODB_URI);
+  await Promise.all([IncidentModel.init(), KnowledgeModel.init()]);
   const vector = {
     type: 'vector',
     path: 'embedding',

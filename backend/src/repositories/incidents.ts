@@ -31,7 +31,7 @@ export class IncidentRepository {
     const counter = await CounterModel.findOneAndUpdate(
       { _id: year },
       { $inc: { sequence: 1 } },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     );
     return 'INC-' + year + '-' + String(counter!.sequence).padStart(4, '0');
   }
@@ -53,7 +53,7 @@ export class IncidentRepository {
     const doc = await IncidentModel.findOneAndUpdate(
       { incidentId: id, version },
       { $set: changes, $inc: { version: 1 } },
-      { new: true, runValidators: true, session },
+      { returnDocument: 'after', runValidators: true, session },
     ).lean<IncidentData>();
     if (!doc)
       throw new AppError(

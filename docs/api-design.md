@@ -1,6 +1,6 @@
 # API design
 
-All routes use `/api/v1`. Responses use a success flag and data or a structured error with code and message. List responses include pagination metadata. Validate inputs and return 400 for invalid data, 401 for missing authentication, 403 for forbidden actions, 404 for inaccessible records, 409 for conflicts, 429 for rate limits and 503 for unavailable required dependencies.
+All routes use `/api/v1`. The generated OpenAPI 3.1 JSON is served at `/api/v1/openapi.json`. Responses use a success flag and data or a structured error with code and message. List responses include pagination metadata. Validate inputs and return 400 for invalid data, 401 for missing authentication, 403 for forbidden actions, 404 for inaccessible records, 409 for conflicts, 429 for rate limits and 503 for unavailable required dependencies.
 
 | Method    | Path                                                                                                                                                                            | Access                                                        |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |

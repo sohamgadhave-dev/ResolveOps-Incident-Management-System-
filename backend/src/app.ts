@@ -14,6 +14,7 @@ import type { CollaborationService } from './services/collaboration.js';
 import type { AnalyticsService } from './services/analytics.js';
 import { aiRoutes } from './routes/ai.js';
 import type { AiService } from './services/ai.js';
+import { openApi } from './openapi.js';
 
 export interface AppOptions {
   frontendOrigin: string;
@@ -73,6 +74,7 @@ export function createApp(options: AppOptions) {
       data: { status: ready ? 'ready' : 'unavailable' },
     });
   });
+  app.get('/api/v1/openapi.json', (_req, res) => res.json(openApi));
   if (options.auth) {
     const { users, jwtSecret, csrfSecret, production } = options.auth;
     const { router, auth } = authRoutes(

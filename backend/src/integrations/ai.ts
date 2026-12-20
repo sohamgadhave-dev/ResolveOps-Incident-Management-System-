@@ -18,6 +18,25 @@ export const recommendationSchema = z.object({
   sourceIds: z.array(z.string().regex(/^[a-f\d]{24}$/i)).max(10),
 });
 export type Analysis = z.infer<typeof analysisSchema>;
+export function providerFailure(status?: unknown) {
+  return status === 429
+    ? new AppError(
+        429,
+        'AI_RATE_LIMIT',
+        'AI service is rate limited. Retry later.',
+      )
+    : new AppError(
+        503,
+        'AI_UNAVAILABLE',
+        'AI service unavailable. Retry later.',
+      );
+}
+export function filterBySimilarity<T extends { score: number }>(
+  items: T[],
+  threshold: number,
+) {
+  return items.filter((item) => item.score >= threshold);
+}
 export interface AiProvider {
   readonly model: string;
   readonly embeddingModel: string;
@@ -68,17 +87,7 @@ export class GeminiProvider implements AiProvider {
       typeof error === 'object' && error !== null && 'status' in error
         ? error.status
         : undefined;
-    if (status === 429)
-      throw new AppError(
-        429,
-        'AI_RATE_LIMIT',
-        'AI service is rate limited. Retry later.',
-      );
-    throw new AppError(
-      503,
-      'AI_UNAVAILABLE',
-      'AI service unavailable. Retry later.',
-    );
+    throw providerFailure(status);
   }
   async analyze(text: string) {
     try {

@@ -111,7 +111,8 @@ export class IncidentService {
   private async change(
     actor: Actor,
     id: string,
-    action: string,
+    action:
+      string | ((previous: IncidentData, current: IncidentData) => string),
     apply: (incident: IncidentData) => Partial<IncidentData>,
   ) {
     return this.repo.transaction(async (session) => {
@@ -135,11 +136,13 @@ export class IncidentService {
           session,
         );
       }
+      const auditAction =
+        typeof action === 'string' ? action : action(incident, updated);
       await this.log(
         session,
         actor.id,
         id,
-        action,
+        auditAction,
         {
           status: incident.status,
           priority: incident.priority,
@@ -177,27 +180,38 @@ export class IncidentService {
     const engineer = await this.users.findById(engineerId);
     if (!engineer?.isActive || engineer.role !== 'ENGINEER')
       throw new AppError(400, 'INVALID_ENGINEER', 'Select an active engineer');
-    return this.change(actor, id, 'ENGINEER_ASSIGNED', (i) => {
-      if (['RESOLVED', 'CLOSED'].includes(i.status))
-        throw new AppError(
-          409,
-          'INVALID_STATE',
-          'Cannot assign a resolved or closed incident',
-        );
-      const status =
-        i.status === 'OPEN' || i.status === 'REOPENED' ? 'ASSIGNED' : i.status;
-      if (status !== i.status) assertTransition(i.status, status);
-      return { assignedEngineerId: engineerId, status };
-    });
+    return this.change(
+      actor,
+      id,
+      (previous, current) =>
+        previous.assignedEngineerId &&
+        previous.assignedEngineerId !== current.assignedEngineerId
+          ? 'ENGINEER_REASSIGNED'
+          : 'ENGINEER_ASSIGNED',
+      (i) => {
+        if (['RESOLVED', 'CLOSED'].includes(i.status))
+          throw new AppError(
+            409,
+            'INVALID_STATE',
+            'Cannot assign a resolved or closed incident',
+          );
+        const status =
+          i.status === 'OPEN' || i.status === 'REOPENED'
+            ? 'ASSIGNED'
+            : i.status;
+        if (status !== i.status) assertTransition(i.status, status);
+        return { assignedEngineerId: engineerId, status };
+      },
+    );
   }
   async priority(actor: Actor, id: string, priority: Priority) {
     this.admin(actor);
     return this.change(actor, id, 'PRIORITY_CHANGED', (i) => {
-      if (i.status === 'CLOSED')
+      if (['RESOLVED', 'CLOSED'].includes(i.status))
         throw new AppError(
           409,
           'INVALID_STATE',
-          'Closed incidents cannot be changed',
+          'Resolved incidents cannot be reprioritized',
         );
       return { priority, slaDeadline: deadlineFor(i.createdAt, priority) };
     });
