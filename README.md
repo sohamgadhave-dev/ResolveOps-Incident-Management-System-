@@ -133,7 +133,7 @@ The backend serves `http://localhost:5000/api/v1/health`. Vite serves the fronte
 
 ## Deploy on Render
 
-The root `render.yaml` defines one Render web service. It builds the React frontend and Express backend, then serves both from the same origin. In Render, choose **New → Blueprint**, connect this repository on `main`, and deploy the Blueprint. Enter the MongoDB Atlas connection string and Gemini API key in Render when prompted. Render generates the JWT and CSRF secrets. The health check is `/api/v1/health`. Keep production credentials in Render environment settings and out of Git.
+The root `render.yaml` defines one Render web service. It builds the React frontend and Express backend, then serves both from the same origin. In Render, choose **New → Blueprint**, connect this repository on `main`, and deploy the Blueprint. Enter the MongoDB Atlas connection string and Gemini API key in Render when prompted. Render generates the JWT and CSRF secrets. The health check is `/api/v1/health`. Keep production credentials in Render environment settings and out of Git. The build explicitly installs development dependencies because `NODE_ENV=production` is also used during Render builds.
 
 ## Demo data
 

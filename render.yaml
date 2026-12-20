@@ -3,7 +3,7 @@ services:
     name: resolveops-incident-management
     runtime: node
     plan: free
-    buildCommand: npm ci --prefix backend && npm ci --prefix frontend && npm --prefix frontend run build && npm --prefix backend run build
+    buildCommand: npm ci --include=dev --prefix backend && npm ci --include=dev --prefix frontend && npm --prefix frontend run build && npm --prefix backend run build
     startCommand: npm --prefix backend run start
     healthCheckPath: /api/v1/health
     envVars:
