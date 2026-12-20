@@ -145,6 +145,8 @@ The configured demo password is shared by seeded demo accounts. Use a non-produc
 
 To create one administrator independently, set `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the development environment and run `npm --prefix backend run seed:admin`. The script refuses to create another administrator if one already exists.
 
+To reset the password for an existing administrator, set `ADMIN_EMAIL` to that administrator's exact email and `ADMIN_PASSWORD` to the new password in `backend/.env`, then run `npm --prefix backend run reset:admin-password`. This only updates an existing account with the `ADMIN` role and does not create a user.
+
 ## AI and vector search
 
 Set `GEMINI_API_KEY` in the backend environment. The backend retains all provider credentials. Automated tests use no paid AI requests.
